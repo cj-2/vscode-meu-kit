@@ -62,6 +62,8 @@ export async function run(): Promise<void> {
   await vscode.commands.executeCommand('meuKit.testes.hide');
   assert.ok('**/__tests__' in workspaceExclude(), 'esconder reaplica');
 
+  await checkGitignore();
+
   await vscode.workspace
     .getConfiguration('meuKit.testes')
     .update('enabled', false, vscode.ConfigurationTarget.Workspace);
@@ -70,4 +72,21 @@ export async function run(): Promise<void> {
     'desligar o módulo restaura',
   );
   console.log(`meu-kit e2e OK (${multi ? 'multi-root' : 'pasta única'})`);
+}
+
+async function checkGitignore() {
+  const value = () =>
+    vscode.workspace.getConfiguration('explorer').inspect<boolean>('excludeGitIgnore')
+      ?.workspaceValue;
+  assert.equal(value(), undefined);
+  await vscode.commands.executeCommand('meuKit.gitignore.hide');
+  assert.equal(value(), true, 'esconder ignorados');
+  await vscode.commands.executeCommand('meuKit.gitignore.show');
+  assert.equal(value(), false, 'mostrar ignorados');
+  await vscode.workspace
+    .getConfiguration('meuKit.gitignore')
+    .update('enabled', false, vscode.ConfigurationTarget.Workspace);
+  await until(() => value() === undefined, 'desligar o módulo gitignore restaura');
+  const commands = await vscode.commands.getCommands(true);
+  assert.ok(!commands.includes('meuKit.gitignore.hide'), 'comandos removidos');
 }

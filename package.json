@@ -2,7 +2,7 @@
   "name": "meu-kit",
   "displayName": "meu-kit",
   "description": "Kit pessoal de modificações do VS Code, organizado em módulos que podem ser ligados e desligados.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "carlosjunior",
   "private": true,
   "engines": {
@@ -87,6 +87,16 @@
             "description": "Nomes de pastas que a view Testes não percorre."
           }
         }
+      },
+      {
+        "title": "meu-kit: Gitignore",
+        "properties": {
+          "meuKit.gitignore.enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Liga o botão do Explorer que esconde e mostra os arquivos ignorados pelo git. Ao desligar, explorer.excludeGitIgnore volta ao valor anterior."
+          }
+        }
       }
     ],
     "views": {
@@ -116,6 +126,18 @@
         "title": "Atualizar view de testes",
         "category": "meu-kit",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "meuKit.gitignore.hide",
+        "title": "Esconder arquivos ignorados pelo git",
+        "category": "meu-kit",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "meuKit.gitignore.show",
+        "title": "Mostrar arquivos ignorados pelo git",
+        "category": "meu-kit",
+        "icon": "$(eye-closed)"
       }
     ],
     "menus": {
@@ -134,6 +156,16 @@
           "command": "meuKit.testes.refresh",
           "when": "view == meuKit.testes",
           "group": "navigation@2"
+        },
+        {
+          "command": "meuKit.gitignore.hide",
+          "when": "view == workbench.explorer.fileView && config.meuKit.gitignore.enabled && !meuKit.gitignore.hidden",
+          "group": "navigation@50"
+        },
+        {
+          "command": "meuKit.gitignore.show",
+          "when": "view == workbench.explorer.fileView && config.meuKit.gitignore.enabled && meuKit.gitignore.hidden",
+          "group": "navigation@50"
         }
       ],
       "commandPalette": [
@@ -148,6 +180,14 @@
         {
           "command": "meuKit.testes.refresh",
           "when": "config.meuKit.testes.enabled"
+        },
+        {
+          "command": "meuKit.gitignore.hide",
+          "when": "config.meuKit.gitignore.enabled && !meuKit.gitignore.hidden && workspaceFolderCount != 0"
+        },
+        {
+          "command": "meuKit.gitignore.show",
+          "when": "config.meuKit.gitignore.enabled && meuKit.gitignore.hidden && workspaceFolderCount != 0"
         }
       ]
     }

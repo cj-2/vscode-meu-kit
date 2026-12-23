@@ -45,6 +45,15 @@ Isso é feito com `files.exclude` no escopo do workspace, então:
 
 O `.gitignore` não é consultado, e links simbólicos para pastas não são seguidos.
 
+## Módulo `gitignore`
+
+Botão no título da árvore de arquivos do Explorer (e comandos na paleta, categoria `meu-kit`) que esconde ou mostra os arquivos ignorados pelo git, alternando `explorer.excludeGitIgnore` no escopo do workspace.
+
+- O ícone mostra o estado atual: **olho aberto** = ignorados visíveis; **olho fechado** = ignorados escondidos. (No botão da view Testes, o ícone representa a ação.)
+- O VS Code só exibe os botões de um título quando o mouse ou o foco está na árvore. Para deixá-los sempre visíveis, ligue `workbench.view.alwaysShowHeaderActions`.
+- O clique grava em `.vscode/settings.json` (em multi-root, no `.code-workspace`). Se uma pasta do multi-root definir a opção por conta própria, ela prevalece e a extensão avisa.
+- Desligar o módulo (`meuKit.gitignore.enabled: false`) devolve o valor que havia antes do primeiro clique, a menos que você o tenha mudado à mão depois.
+
 ## Adicionar uma funcionalidade nova
 
 1. Crie `src/features/<nome>/index.ts` exportando um `Feature` (`src/core/feature.ts`):
