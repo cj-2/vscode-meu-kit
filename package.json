@@ -4,6 +4,10 @@
   "description": "Kit pessoal de modificações do VS Code, organizado em módulos que podem ser ligados e desligados.",
   "version": "0.3.0",
   "publisher": "carlosjunior",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cj-2/vscode-meu-kit.git"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.100.0"
