@@ -1,12 +1,14 @@
 import * as vscode from 'vscode';
 import type { ActiveFeature, Feature } from '../../core/feature';
+import { managedExcludes, syncExcludes } from '../../core/filesExclude';
 import { excludeGlobs, type TestPatterns } from './patterns';
 import { TestTreeProvider } from './provider';
-import { managedExcludes, syncExcludes } from './workspaceExcludes';
+
 
 const SECTION = 'meuKit.testes';
 /** Escolha feita pelos botões da view; prevalece sobre a configuração. */
 const HIDDEN_KEY = 'testes.hidden';
+const OWNER = { stateKey: 'testes.managedExcludes' };
 
 function readPatterns(): TestPatterns {
   const config = vscode.workspace.getConfiguration(SECTION);
@@ -44,7 +46,7 @@ function activate(context: vscode.ExtensionContext): ActiveFeature {
     }
     view.message = provider.fileCount === 0 ? 'Nenhum arquivo de teste encontrado.' : undefined;
     await vscode.commands.executeCommand('setContext', 'meuKit.testes.hidden', isHidden());
-    await syncExcludes(context, () => {
+    await syncExcludes(context, OWNER, () => {
       if (disposed) {
         return undefined;
       }
@@ -52,7 +54,7 @@ function activate(context: vscode.ExtensionContext): ActiveFeature {
         return [];
       }
       // Projeto sem nenhum teste não ganha um .vscode/settings.json à toa.
-      const relevant = provider.fileCount > 0 || managedExcludes(context).length > 0;
+      const relevant = provider.fileCount > 0 || managedExcludes(context, OWNER.stateKey).length > 0;
       return relevant ? excludeGlobs(patterns) : undefined;
     });
   }
@@ -121,5 +123,5 @@ function activate(context: vscode.ExtensionContext): ActiveFeature {
 export const testes: Feature = {
   id: 'testes',
   activate,
-  cleanup: (context) => syncExcludes(context, () => []),
+  cleanup: (context) => syncExcludes(context, OWNER, () => []),
 };

@@ -12,6 +12,13 @@ export async function activate(context: vscode.ExtensionContext) {
       }
     }),
   );
+  for (const feature of features) {
+    try {
+      await feature.migrate?.();
+    } catch (error) {
+      console.error(`meu-kit: migração de "${feature.id}"`, error);
+    }
+  }
   await manager.sync();
   return { featureApi: (id: string) => manager.api(id) };
 }

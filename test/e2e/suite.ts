@@ -62,7 +62,7 @@ export async function run(): Promise<void> {
   await vscode.commands.executeCommand('meuKit.testes.hide');
   assert.ok('**/__tests__' in workspaceExclude(), 'esconder reaplica');
 
-  await checkGitignore();
+  await checkEsconder();
 
   await vscode.workspace
     .getConfiguration('meuKit.testes')
@@ -74,19 +74,63 @@ export async function run(): Promise<void> {
   console.log(`meu-kit e2e OK (${multi ? 'multi-root' : 'pasta única'})`);
 }
 
-async function checkGitignore() {
-  const value = () =>
+async function checkEsconder() {
+  const git = () =>
     vscode.workspace.getConfiguration('explorer').inspect<boolean>('excludeGitIgnore')
       ?.workspaceValue;
-  assert.equal(value(), undefined);
-  await vscode.commands.executeCommand('meuKit.gitignore.hide');
-  assert.equal(value(), true, 'esconder ignorados');
-  await vscode.commands.executeCommand('meuKit.gitignore.show');
-  assert.equal(value(), false, 'mostrar ignorados');
+  const multi = vscode.workspace.workspaceFile !== undefined;
+  const folder = vscode.workspace.workspaceFolders![0];
+  const inspectHere = <T>(section: string, key: string) => {
+    const inspected = vscode.workspace.getConfiguration(section, folder.uri).inspect<T>(key);
+    return multi ? inspected?.workspaceFolderValue : inspected?.workspaceValue;
+  };
+  const items = () => inspectHere<string[]>('meuKit.esconder', 'items');
+  const exclude = () => inspectHere<Record<string, unknown>>('files', 'exclude') ?? {};
+  const uri = (file: string) => vscode.Uri.joinPath(folder.uri, file);
+  const added = ['lista.txt', 'app/[id]'];
+  for (const file of ['lista.txt', 'sub/lista.txt', 'app/[id]/page.ts', 'app/i/page.ts']) {
+    await vscode.workspace.fs.writeFile(uri(file), new Uint8Array());
+  }
+  const before = Object.keys(exclude()).sort();
+  const testKeys = () => Object.keys(workspaceExclude()).filter((key) => key.startsWith('**/*'));
+  const testsBefore = testKeys();
+  assert.ok(testsBefore.length > 0, 'testes escondidos antes');
+
+  assert.equal(git(), undefined);
+  await vscode.commands.executeCommand('meuKit.esconder.add', uri(added[0]), added.map(uri));
+  assert.deepEqual(items(), ['app/[id]', 'lista.txt'], 'lista gravada no projeto');
+  assert.equal(await visible('**/lista.txt'), 2, 'visível até clicar');
+
+  await vscode.commands.executeCommand('meuKit.esconder.hide');
+  assert.equal(git(), true, 'esconder ignorados');
+  await until(async () => (await visible('**/lista.txt')) === 1, 'só o item listado some');
+  await until(async () => (await visible('app/**/page.ts')) === 1, 'colchetes são literais');
+  assert.equal((await vscode.workspace.findFiles('app/i/page.ts')).length, 1);
+  assert.deepEqual(testKeys(), testsBefore, 'não conflita com os testes');
+
+  await vscode.commands.executeCommand('meuKit.esconder.show');
+  assert.equal(git(), false, 'mostrar ignorados');
+  assert.deepEqual(Object.keys(exclude()).sort(), before, 'só as entradas da lista saem');
+  await until(async () => (await visible('**/lista.txt')) === 2, 'item volta');
+
+  // Mostrar e esconder testes não mexe nos itens da lista.
+  await vscode.commands.executeCommand('meuKit.esconder.hide');
+  await vscode.commands.executeCommand('meuKit.testes.show');
+  assert.ok('lista.txt' in exclude(), 'item continua escondido');
+  await vscode.commands.executeCommand('meuKit.testes.hide');
+
+  await vscode.commands.executeCommand('meuKit.esconder.remove', uri('lista.txt'));
+  assert.deepEqual(items(), ['app/[id]']);
+  assert.ok(!('lista.txt' in exclude()), 'removido volta a aparecer');
+
   await vscode.workspace
-    .getConfiguration('meuKit.gitignore')
+    .getConfiguration('meuKit.esconder')
     .update('enabled', false, vscode.ConfigurationTarget.Workspace);
-  await until(() => value() === undefined, 'desligar o módulo gitignore restaura');
+  await until(
+    () => git() === undefined && !('app/[[]id[]]' in exclude()),
+    'desligar o módulo restaura',
+  );
+  assert.deepEqual(items(), ['app/[id]'], 'a lista é mantida');
   const commands = await vscode.commands.getCommands(true);
-  assert.ok(!commands.includes('meuKit.gitignore.hide'), 'comandos removidos');
+  assert.ok(!commands.includes('meuKit.esconder.hide'), 'comandos removidos');
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyExcludes, restoreExcludes } from '../src/features/testes/excludes';
+import { applyExcludes, restoreExcludes } from '../src/core/excludes';
 
 const desired = ['**/*.test.ts', '**/__tests__'];
 

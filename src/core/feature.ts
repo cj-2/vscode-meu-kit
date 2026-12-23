@@ -8,6 +8,8 @@ export interface ActiveFeature extends vscode.Disposable {
 export interface Feature {
   /** Nome do módulo; a chave `meuKit.<id>.enabled` liga e desliga. */
   id: string;
+  /** Opcional: converte configurações de versões anteriores, antes de ligar os módulos. */
+  migrate?(): Promise<void>;
   activate(context: vscode.ExtensionContext): ActiveFeature;
   /**
    * Desfaz efeitos persistentes (ex.: configurações gravadas) quando o módulo está desligado.

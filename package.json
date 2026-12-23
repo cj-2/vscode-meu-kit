@@ -2,7 +2,7 @@
   "name": "meu-kit",
   "displayName": "meu-kit",
   "description": "Kit pessoal de modificações do VS Code, organizado em módulos que podem ser ligados e desligados.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "carlosjunior",
   "private": true,
   "engines": {
@@ -89,12 +89,26 @@
         }
       },
       {
-        "title": "meu-kit: Gitignore",
+        "title": "meu-kit: Esconder",
         "properties": {
+          "meuKit.esconder.enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Liga o botão do Explorer que esconde e mostra os arquivos ignorados pelo git e os itens da lista. Ao desligar, o que foi escondido volta a aparecer."
+          },
+          "meuKit.esconder.items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "scope": "resource",
+            "description": "Caminhos (relativos à pasta do projeto) escondidos pelo botão. Use o botão direito no Explorer para alterar."
+          },
           "meuKit.gitignore.enabled": {
             "type": "boolean",
             "default": true,
-            "description": "Liga o botão do Explorer que esconde e mostra os arquivos ignorados pelo git. Ao desligar, explorer.excludeGitIgnore volta ao valor anterior."
+            "deprecationMessage": "Renomeada para meuKit.esconder.enabled (o valor é migrado sozinho)."
           }
         }
       }
@@ -128,16 +142,26 @@
         "icon": "$(refresh)"
       },
       {
-        "command": "meuKit.gitignore.hide",
-        "title": "Esconder arquivos ignorados pelo git",
+        "command": "meuKit.esconder.hide",
+        "title": "Esconder ignorados pelo git e itens da lista",
         "category": "meu-kit",
         "icon": "$(eye)"
       },
       {
-        "command": "meuKit.gitignore.show",
-        "title": "Mostrar arquivos ignorados pelo git",
+        "command": "meuKit.esconder.show",
+        "title": "Mostrar ignorados pelo git e itens da lista",
         "category": "meu-kit",
         "icon": "$(eye-closed)"
+      },
+      {
+        "command": "meuKit.esconder.add",
+        "title": "Adicionar à lista de esconder",
+        "category": "meu-kit"
+      },
+      {
+        "command": "meuKit.esconder.remove",
+        "title": "Remover da lista de esconder",
+        "category": "meu-kit"
       }
     ],
     "menus": {
@@ -158,13 +182,13 @@
           "group": "navigation@2"
         },
         {
-          "command": "meuKit.gitignore.hide",
-          "when": "view == workbench.explorer.fileView && config.meuKit.gitignore.enabled && !meuKit.gitignore.hidden",
+          "command": "meuKit.esconder.hide",
+          "when": "view == workbench.explorer.fileView && config.meuKit.esconder.enabled && !meuKit.esconder.hidden",
           "group": "navigation@50"
         },
         {
-          "command": "meuKit.gitignore.show",
-          "when": "view == workbench.explorer.fileView && config.meuKit.gitignore.enabled && meuKit.gitignore.hidden",
+          "command": "meuKit.esconder.show",
+          "when": "view == workbench.explorer.fileView && config.meuKit.esconder.enabled && meuKit.esconder.hidden",
           "group": "navigation@50"
         }
       ],
@@ -182,12 +206,32 @@
           "when": "config.meuKit.testes.enabled"
         },
         {
-          "command": "meuKit.gitignore.hide",
-          "when": "config.meuKit.gitignore.enabled && !meuKit.gitignore.hidden && workspaceFolderCount != 0"
+          "command": "meuKit.esconder.hide",
+          "when": "config.meuKit.esconder.enabled && !meuKit.esconder.hidden && workspaceFolderCount != 0"
         },
         {
-          "command": "meuKit.gitignore.show",
-          "when": "config.meuKit.gitignore.enabled && meuKit.gitignore.hidden && workspaceFolderCount != 0"
+          "command": "meuKit.esconder.show",
+          "when": "config.meuKit.esconder.enabled && meuKit.esconder.hidden && workspaceFolderCount != 0"
+        },
+        {
+          "command": "meuKit.esconder.add",
+          "when": "false"
+        },
+        {
+          "command": "meuKit.esconder.remove",
+          "when": "config.meuKit.esconder.enabled && workspaceFolderCount != 0"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "meuKit.esconder.add",
+          "when": "config.meuKit.esconder.enabled && !explorerResourceIsRoot && resourcePath not in meuKit.esconder.paths",
+          "group": "7_meukit@1"
+        },
+        {
+          "command": "meuKit.esconder.remove",
+          "when": "config.meuKit.esconder.enabled && !explorerResourceIsRoot && resourcePath in meuKit.esconder.paths",
+          "group": "7_meukit@1"
         }
       ]
     }

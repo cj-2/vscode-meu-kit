@@ -45,14 +45,25 @@ Isso é feito com `files.exclude` no escopo do workspace, então:
 
 O `.gitignore` não é consultado, e links simbólicos para pastas não são seguidos.
 
-## Módulo `gitignore`
+## Módulo `esconder`
 
-Botão no título da árvore de arquivos do Explorer (e comandos na paleta, categoria `meu-kit`) que esconde ou mostra os arquivos ignorados pelo git, alternando `explorer.excludeGitIgnore` no escopo do workspace.
+Botão no título da árvore de arquivos do Explorer (e comandos na paleta, categoria `meu-kit`) que esconde ou mostra de uma vez:
 
-- O ícone mostra o estado atual: **olho aberto** = ignorados visíveis; **olho fechado** = ignorados escondidos. (No botão da view Testes, o ícone representa a ação.)
-- O VS Code só exibe os botões de um título quando o mouse ou o foco está na árvore. Para deixá-los sempre visíveis, ligue `workbench.view.alwaysShowHeaderActions`.
-- O clique grava em `.vscode/settings.json` (em multi-root, no `.code-workspace`). Se uma pasta do multi-root definir a opção por conta própria, ela prevalece e a extensão avisa.
-- Desligar o módulo (`meuKit.gitignore.enabled: false`) devolve o valor que havia antes do primeiro clique, a menos que você o tenha mudado à mão depois.
+- os arquivos ignorados pelo git (`explorer.excludeGitIgnore` no escopo do workspace);
+- os itens da sua lista de esconder (`files.exclude`).
+
+O ícone mostra o estado atual: **olho aberto** = tudo visível; **olho fechado** = escondido. (No botão da view Testes, o ícone representa a ação.) O VS Code só exibe os botões do título com o mouse ou o foco na árvore; para deixá-los sempre visíveis, ligue `workbench.view.alwaysShowHeaderActions`.
+
+### A lista de esconder
+
+- **Adicionar:** botão direito na pasta ou no arquivo → *Adicionar à lista de esconder* (vale para a seleção múltipla). Se tudo estiver visível, o item só some ao clicar no olho (ou em *Esconder agora* no aviso).
+- **Remover:** com tudo visível, botão direito no item → *Remover da lista de esconder*; ou, a qualquer momento, **meu-kit: Remover da lista de esconder** na paleta, que lista os itens.
+- A lista fica em `meuKit.esconder.items`, com caminhos relativos ao projeto: em `.vscode/settings.json`; com um `.code-workspace`, no `.vscode/settings.json` de cada pasta.
+- Renomear ou mover um item não atualiza a lista: remova pela paleta e adicione de novo.
+
+Como no módulo de testes, itens escondidos por `files.exclude` somem também do Ctrl+P e da pesquisa, e só as entradas criadas pela extensão são removidas. A view Testes continua mostrando testes que estejam dentro de um item escondido. Se uma pasta definir `explorer.excludeGitIgnore` por conta própria, ela prevalece e a extensão avisa.
+
+Desligar o módulo (`meuKit.esconder.enabled: false`) mostra os itens de novo e devolve o `explorer.excludeGitIgnore` anterior; a lista é mantida. **Antes de desinstalar, deixe tudo visível.** A antiga `meuKit.gitignore.enabled` é migrada sozinha.
 
 ## Adicionar uma funcionalidade nova
 
