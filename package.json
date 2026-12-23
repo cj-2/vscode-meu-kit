@@ -1,0 +1,171 @@
+{
+  "name": "meu-kit",
+  "displayName": "meu-kit",
+  "description": "Kit pessoal de modificações do VS Code, organizado em módulos que podem ser ligados e desligados.",
+  "version": "0.1.0",
+  "publisher": "carlosjunior",
+  "private": true,
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "configuration": [
+      {
+        "title": "meu-kit: Testes",
+        "properties": {
+          "meuKit.testes.enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Liga o módulo de separação de testes. Ao desligar, o files.exclude é restaurado."
+          },
+          "meuKit.testes.hideInExplorer": {
+            "type": "boolean",
+            "default": true,
+            "description": "Esconde os testes da árvore nativa (via files.exclude do workspace). Os botões da view Testes têm prioridade até esta opção mudar."
+          },
+          "meuKit.testes.filePatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "*.test.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+              "*.spec.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+              "*Test.java",
+              "*Tests.java",
+              "*IT.java",
+              "*_test.go",
+              "test_*.py",
+              "*_test.py"
+            ],
+            "description": "Globs (*, **, ?, {a,b}) dos arquivos de teste. Sem '/', vale o nome do arquivo; com '/', o caminho relativo à pasta do workspace. Diferencia maiúsculas."
+          },
+          "meuKit.testes.folderNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "__tests__"
+            ],
+            "description": "Nomes de pastas cujo conteúdo inteiro é teste."
+          },
+          "meuKit.testes.ignoredFolders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "node_modules",
+              "bower_components",
+              "vendor",
+              "build",
+              "dist",
+              "out",
+              "target",
+              "bin",
+              "coverage",
+              ".git",
+              ".gradle",
+              ".next",
+              ".venv",
+              "venv",
+              "__pycache__"
+            ],
+            "description": "Nomes de pastas que a view Testes não percorre."
+          }
+        }
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "meuKit.testes",
+          "name": "Testes",
+          "when": "config.meuKit.testes.enabled"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "meuKit.testes.show",
+        "title": "Mostrar testes na árvore nativa",
+        "category": "meu-kit",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "meuKit.testes.hide",
+        "title": "Esconder testes da árvore nativa",
+        "category": "meu-kit",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "meuKit.testes.refresh",
+        "title": "Atualizar view de testes",
+        "category": "meu-kit",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "meuKit.testes.show",
+          "when": "view == meuKit.testes && meuKit.testes.hidden",
+          "group": "navigation@1"
+        },
+        {
+          "command": "meuKit.testes.hide",
+          "when": "view == meuKit.testes && !meuKit.testes.hidden",
+          "group": "navigation@1"
+        },
+        {
+          "command": "meuKit.testes.refresh",
+          "when": "view == meuKit.testes",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "meuKit.testes.show",
+          "when": "config.meuKit.testes.enabled && meuKit.testes.hidden"
+        },
+        {
+          "command": "meuKit.testes.hide",
+          "when": "config.meuKit.testes.enabled && !meuKit.testes.hidden"
+        },
+        {
+          "command": "meuKit.testes.refresh",
+          "when": "config.meuKit.testes.enabled"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "npm run build && node --test \"out/test/*.test.js\"",
+    "test:e2e": "npm run build && node out/test/e2e/run.js",
+    "package": "npm test && vsce package --allow-missing-repository --skip-license -o meu-kit.vsix",
+    "install:local": "npm run package && code --install-extension meu-kit.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.100.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.1.2"
+  }
+}
