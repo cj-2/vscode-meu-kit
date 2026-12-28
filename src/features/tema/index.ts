@@ -1,8 +1,15 @@
 import * as vscode from 'vscode';
 import type { ActiveFeature, Feature } from '../../core/feature';
-import { chooseTheme, preferredKey, type Mode, type ThemeContribution } from './themes';
+import {
+  chooseTheme,
+  preferredKey,
+  themeOptions,
+  type Mode,
+  type ThemeContribution,
+} from './themes';
 
 const COMMAND = 'meuKit.tema.toggle';
+const SELECT = 'meuKit.tema.select';
 const AUTO = 'autoDetectColorScheme';
 const WARNED_KEY = 'tema.rejected';
 const APPLY_TIMEOUT_MS = 5_000;
@@ -103,6 +110,56 @@ async function toggle(context: vscode.ExtensionContext): Promise<void> {
   }
 }
 
+const modeName = (mode: Mode) => (mode === 'light' ? 'claro' : 'escuro');
+
+const preferred = (mode: Mode) =>
+  vscode.workspace.getConfiguration('workbench').get<string>(preferredKey(mode, false));
+
+async function pickMode(): Promise<Mode | undefined> {
+  const installed = installedThemes();
+  const items = (['light', 'dark'] as const).map((mode) => {
+    const current = preferred(mode);
+    const valid = themeOptions(installed, mode).find((option) => option.name === current);
+    return {
+      mode,
+      label: `Tema ${modeName(mode)}`,
+      description: valid?.label ?? `${current} (não é um tema ${modeName(mode)} instalado)`,
+    };
+  });
+  const picked = await vscode.window.showQuickPick(items, {
+    title: 'meu-kit: temas do botão',
+    placeHolder: 'Qual tema você quer escolher?',
+  });
+  return picked?.mode;
+}
+
+async function pickTheme(mode: Mode): Promise<string | undefined> {
+  const current = preferred(mode);
+  const items = themeOptions(installedThemes(), mode)
+    .map(({ name, label }) => ({ name, label, description: name === current ? 'atual' : undefined }))
+    // O atual vem primeiro, já selecionado.
+    .sort((a, b) => Number(b.name === current) - Number(a.name === current));
+  const picked = await vscode.window.showQuickPick(items, {
+    title: `meu-kit: tema ${modeName(mode)}`,
+    placeHolder: `Tema usado no modo ${modeName(mode)}`,
+  });
+  return picked?.name;
+}
+
+/** Grava o preferido e, se o modo dele já está em uso, aplica na hora. */
+async function save(mode: Mode, name: string): Promise<void> {
+  const overridden = await write('workbench', preferredKey(mode, false), name);
+  // Seguindo o sistema, o próprio VS Code aplica o preferido; não desliga isso aqui.
+  const following = vscode.workspace.getConfiguration('window').get(AUTO, false);
+  if (!following && !isHighContrast() && activeMode() === mode) {
+    await write('workbench', 'colorTheme', name);
+  }
+  const note = overridden ? ' (também nas configurações do workspace, que definiam essa chave)' : '';
+  void vscode.window.showInformationMessage(
+    `meu-kit: tema ${modeName(mode)} agora é "${name}"${note}.`,
+  );
+}
+
 function report(error: unknown): void {
   console.error('meu-kit: tema', error);
   void vscode.window.showErrorMessage(`meu-kit (tema): ${error}`);
@@ -117,22 +174,41 @@ function activate(context: vscode.ExtensionContext): ActiveFeature {
     const light = activeMode() === 'light';
     // Não há codicon de sol nem de lua.
     item.text = light ? '\u2600\uFE0E' : '\u263E';
-    item.tooltip = light
+    const hint = light
       ? 'Tema claro. Clique para mudar para o escuro.'
       : 'Tema escuro. Clique para mudar para o claro.';
-    item.accessibilityInformation = { label: item.tooltip, role: 'button' };
+    const tooltip = new vscode.MarkdownString(
+      `${hint}\n\n[Escolher temas claro e escuro](command:${SELECT})`,
+    );
+    tooltip.isTrusted = { enabledCommands: [SELECT] };
+    item.tooltip = tooltip;
+    item.accessibilityInformation = { label: hint, role: 'button' };
   };
   render();
   item.show();
 
   let queue: Promise<void> = Promise.resolve();
+  const enqueue = (task: () => Promise<void>) => {
+    queue = queue.then(task).catch(report);
+    return queue;
+  };
+
+  /** Sem argumentos pergunta o modo e o tema. */
+  async function select(mode?: Mode, name?: string): Promise<void> {
+    const chosenMode = mode ?? (await pickMode());
+    const chosen = chosenMode && (name ?? (await pickTheme(chosenMode)));
+    if (chosenMode && chosen) {
+      await enqueue(() => save(chosenMode, chosen));
+    }
+  }
+
   const disposables = vscode.Disposable.from(
     item,
     vscode.window.onDidChangeActiveColorTheme(render),
-    vscode.commands.registerCommand(COMMAND, () => {
-      queue = queue.then(() => toggle(context)).catch(report);
-      return queue;
-    }),
+    vscode.commands.registerCommand(COMMAND, () => enqueue(() => toggle(context))),
+    vscode.commands.registerCommand(SELECT, (mode?: Mode, name?: string) =>
+      select(mode, name).catch(report),
+    ),
   );
 
   return { api: { item }, dispose: () => disposables.dispose() };

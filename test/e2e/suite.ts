@@ -176,6 +176,27 @@ async function checkTema(exported: { featureApi(id: string): unknown }) {
   assert.equal(light(), !wasLight, 'vence o autoDetectColorScheme');
   assert.equal(inspect('window', 'autoDetectColorScheme').globalValue, false);
 
+  // Escolher os temas: o preferido claro escuro é trocado e o botão passa a usar a escolha.
+  const select = (mode: string, name: string) =>
+    vscode.commands.executeCommand('meuKit.tema.select', mode, name);
+  const current = () => inspect('workbench', 'colorTheme').globalValue;
+  await set('workbench.colorTheme', 'Monokai');
+  await until(dark, 'tema escuro antes da escolha');
+  await select('light', 'Solarized Light');
+  assert.equal(inspect('workbench', 'preferredLightColorTheme').globalValue, 'Solarized Light');
+  assert.ok(dark(), 'escolher o outro modo não troca o tema');
+  await select('dark', 'Solarized Dark');
+  await until(() => current() === 'Solarized Dark', 'modo em uso aplica na hora');
+  await toggle();
+  assert.equal(current(), 'Solarized Light');
+  await toggle();
+  assert.equal(current(), 'Solarized Dark');
+  await set('workbench.preferredDarkColorTheme', 'Monokai', Workspace);
+  await select('dark', 'Abyss');
+  assert.equal(inspect('workbench', 'preferredDarkColorTheme').workspaceValue, 'Abyss');
+  await set('workbench.preferredDarkColorTheme', undefined, Workspace);
+  await set('workbench.colorTheme', undefined, Workspace);
+
   for (const key of ['preferredLightColorTheme', 'preferredDarkColorTheme', 'colorTheme']) {
     await set(`workbench.${key}`, undefined);
   }

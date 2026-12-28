@@ -2,7 +2,7 @@
   "name": "meu-kit",
   "displayName": "meu-kit",
   "description": "Kit pessoal de modificações do VS Code, organizado em módulos que podem ser ligados e desligados.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "carlosjunior",
   "repository": {
     "type": "git",
@@ -181,6 +181,11 @@
         "command": "meuKit.tema.toggle",
         "title": "Alternar tema claro/escuro",
         "category": "meu-kit"
+      },
+      {
+        "command": "meuKit.tema.select",
+        "title": "Escolher temas claro e escuro",
+        "category": "meu-kit"
       }
     ],
     "menus": {
@@ -242,6 +247,10 @@
         },
         {
           "command": "meuKit.tema.toggle",
+          "when": "config.meuKit.tema.enabled"
+        },
+        {
+          "command": "meuKit.tema.select",
           "when": "config.meuKit.tema.enabled"
         }
       ],

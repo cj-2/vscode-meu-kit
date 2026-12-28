@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chooseTheme, preferredKey } from '../src/features/tema/themes';
+import { chooseTheme, preferredKey, themeOptions } from '../src/features/tema/themes';
 
 const installed = [
   { id: 'Light Modern', label: 'Light Modern', uiTheme: 'vs' },
@@ -35,4 +35,11 @@ test('alto contraste continua em alto contraste', () => {
   assert.equal(preferredKey('light', true), 'preferredHighContrastLightColorTheme');
   assert.equal(preferredKey('dark', true), 'preferredHighContrastColorTheme');
   assert.equal(chooseTheme(undefined, installed, 'light', true).name, 'Default High Contrast Light');
+});
+
+test('lista só os temas do modo, sem alto contraste nem repetidos', () => {
+  const names = (mode: 'light' | 'dark') =>
+    themeOptions([...installed, installed[0]], mode).map((option) => option.name);
+  assert.deepEqual(names('light'), ['Light Modern', 'Meu Claro']);
+  assert.deepEqual(names('dark'), ['Dark 2026', 'Dark Modern', 'Operator', 'Sem uiTheme']);
 });

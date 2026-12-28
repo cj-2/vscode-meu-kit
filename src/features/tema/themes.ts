@@ -29,6 +29,22 @@ function modeOf(theme: ThemeContribution): Mode {
   return theme.uiTheme === 'vs' || theme.uiTheme === 'hc-light' ? 'light' : 'dark';
 }
 
+/** Temas instalados de um modo, para o seletor (alto contraste fica de fora). */
+export function themeOptions(
+  installed: readonly ThemeContribution[],
+  mode: Mode,
+): { name: string; label: string }[] {
+  const options = new Map<string, string>();
+  for (const theme of installed) {
+    if (!theme.uiTheme?.startsWith('hc') && modeOf(theme) === mode) {
+      options.set(theme.id ?? theme.label, theme.label);
+    }
+  }
+  return [...options]
+    .map(([name, label]) => ({ name, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
 /**
  * Escolhe o tema a gravar. O preferido só vale se estiver instalado e for do modo pedido;
  * senão a troca não mudaria nada, e entra um embutido (`rejected` diz qual foi recusado).

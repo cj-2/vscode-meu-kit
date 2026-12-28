@@ -69,6 +69,10 @@ Desligar o módulo (`meuKit.esconder.enabled: false`) mostra os itens de novo e 
 
 Botão na barra de status (canto direito) que alterna entre tema claro e escuro: **☀** = tema claro em uso, **☾** = escuro. Também está na paleta como **meu-kit: Alternar tema claro/escuro**. O ícone acompanha trocas feitas por fora.
 
+### Escolher os temas
+
+**meu-kit: Escolher temas claro e escuro** (paleta de comandos, ou o link na dica do botão, ao passar o mouse) pergunta o modo e lista os temas instalados daquele tipo. A escolha é gravada em `workbench.preferredLightColorTheme` ou `workbench.preferredDarkColorTheme` nas configurações do usuário (e no workspace, se ele definir a chave) e é para ela que o botão troca. Se o modo escolhido já estiver em uso, o tema é aplicado na hora. Temas de alto contraste não aparecem na lista.
+
 Os temas vêm de `workbench.preferredLightColorTheme` e `workbench.preferredDarkColorTheme` (em alto contraste, das chaves `preferredHighContrast*`). Se o preferido não estiver instalado ou não for do modo pedido (um tema escuro como preferido claro, por exemplo), entra o embutido do VS Code (Light/Dark 2026 ou Modern) e a extensão avisa uma vez.
 
 A escolha é gravada em `workbench.colorTheme` nas configurações do usuário. Para o clique ter efeito:
