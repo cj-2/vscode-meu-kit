@@ -65,6 +65,19 @@ Como no módulo de testes, itens escondidos por `files.exclude` somem também do
 
 Desligar o módulo (`meuKit.esconder.enabled: false`) mostra os itens de novo e devolve o `explorer.excludeGitIgnore` anterior; a lista é mantida. **Antes de desinstalar, deixe tudo visível.** A antiga `meuKit.gitignore.enabled` é migrada sozinha.
 
+## Módulo `tema`
+
+Botão na barra de status (canto direito) que alterna entre tema claro e escuro: **☀** = tema claro em uso, **☾** = escuro. Também está na paleta como **meu-kit: Alternar tema claro/escuro**. O ícone acompanha trocas feitas por fora.
+
+Os temas vêm de `workbench.preferredLightColorTheme` e `workbench.preferredDarkColorTheme` (em alto contraste, das chaves `preferredHighContrast*`). Se o preferido não estiver instalado ou não for do modo pedido (um tema escuro como preferido claro, por exemplo), entra o embutido do VS Code (Light/Dark 2026 ou Modern) e a extensão avisa uma vez.
+
+A escolha é gravada em `workbench.colorTheme` nas configurações do usuário. Para o clique ter efeito:
+
+- se o workspace definir `workbench.colorTheme`, o valor dele também é atualizado (**altera o `.vscode/settings.json` ou o `.code-workspace` do projeto**);
+- se `window.autoDetectColorScheme` estiver ligado, ele é **desligado**; o aviso tem o botão *Voltar a seguir o sistema*.
+
+Desligar o módulo (`meuKit.tema.enabled: false`) só remove o botão; o tema fica como está.
+
 ## Adicionar uma funcionalidade nova
 
 1. Crie `src/features/<nome>/index.ts` exportando um `Feature` (`src/core/feature.ts`):

@@ -2,7 +2,7 @@
   "name": "meu-kit",
   "displayName": "meu-kit",
   "description": "Kit pessoal de modificações do VS Code, organizado em módulos que podem ser ligados e desligados.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "carlosjunior",
   "repository": {
     "type": "git",
@@ -115,6 +115,16 @@
             "deprecationMessage": "Renomeada para meuKit.esconder.enabled (o valor é migrado sozinho)."
           }
         }
+      },
+      {
+        "title": "meu-kit: Tema",
+        "properties": {
+          "meuKit.tema.enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Liga o botão da barra de status que alterna entre tema claro e escuro."
+          }
+        }
       }
     ],
     "views": {
@@ -165,6 +175,11 @@
       {
         "command": "meuKit.esconder.remove",
         "title": "Remover da lista de esconder",
+        "category": "meu-kit"
+      },
+      {
+        "command": "meuKit.tema.toggle",
+        "title": "Alternar tema claro/escuro",
         "category": "meu-kit"
       }
     ],
@@ -224,6 +239,10 @@
         {
           "command": "meuKit.esconder.remove",
           "when": "config.meuKit.esconder.enabled && workspaceFolderCount != 0"
+        },
+        {
+          "command": "meuKit.tema.toggle",
+          "when": "config.meuKit.tema.enabled"
         }
       ],
       "explorer/context": [

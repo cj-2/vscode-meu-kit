@@ -63,6 +63,7 @@ export async function run(): Promise<void> {
   assert.ok('**/__tests__' in workspaceExclude(), 'esconder reaplica');
 
   await checkEsconder();
+  await checkTema(exported);
 
   await vscode.workspace
     .getConfiguration('meuKit.testes')
@@ -133,4 +134,50 @@ async function checkEsconder() {
   assert.deepEqual(items(), ['app/[id]'], 'a lista é mantida');
   const commands = await vscode.commands.getCommands(true);
   assert.ok(!commands.includes('meuKit.esconder.hide'), 'comandos removidos');
+}
+
+async function checkTema(exported: { featureApi(id: string): unknown }) {
+  const { item } = exported.featureApi('tema') as { item: vscode.StatusBarItem };
+  const { Global, Workspace } = vscode.ConfigurationTarget;
+  const set = (key: string, value: unknown, target = Global) => {
+    const [section, name] = key.split('.');
+    return vscode.workspace.getConfiguration(section).update(name, value, target);
+  };
+  const inspect = (section: string, key: string) =>
+    vscode.workspace.getConfiguration(section).inspect(key)!;
+  const light = () => vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Light;
+  const dark = () => vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Dark;
+  const toggle = () => vscode.commands.executeCommand('meuKit.tema.toggle');
+
+  // Preferido claro escuro (Monokai) e, antes dos cliques, um tema claro escolhido por fora.
+  await set('window.autoDetectColorScheme', false);
+  await set('workbench.preferredLightColorTheme', 'Monokai');
+  await set('workbench.preferredDarkColorTheme', 'Monokai');
+  await set('workbench.colorTheme', 'Solarized Light');
+  await until(light, 'troca feita por fora');
+  await until(() => item.text.startsWith('\u2600'), 'ícone acompanha');
+
+  await toggle();
+  assert.ok(dark(), 'claro -> escuro');
+  assert.equal(inspect('workbench', 'colorTheme').globalValue, 'Monokai');
+  assert.equal(item.text, '\u263E');
+  await toggle();
+  assert.ok(light(), 'preferido claro inválido cai no embutido');
+
+  await set('workbench.colorTheme', 'Solarized Light', Workspace);
+  await toggle();
+  assert.ok(dark(), 'vence o workspace');
+  assert.equal(inspect('workbench', 'colorTheme').workspaceValue, 'Monokai');
+
+  await set('workbench.colorTheme', undefined, Workspace);
+  await set('window.autoDetectColorScheme', true);
+  const wasLight = light();
+  await toggle();
+  assert.equal(light(), !wasLight, 'vence o autoDetectColorScheme');
+  assert.equal(inspect('window', 'autoDetectColorScheme').globalValue, false);
+
+  for (const key of ['preferredLightColorTheme', 'preferredDarkColorTheme', 'colorTheme']) {
+    await set(`workbench.${key}`, undefined);
+  }
+  await set('window.autoDetectColorScheme', undefined);
 }
